@@ -1,0 +1,23 @@
+{
+  "name": "aerodrum-tutor",
+  "version": "1.0.0",
+  "description": "Premium interactive web visual tutor for steel tongue drums.",
+  "main": "src/index.html",
+  "scripts": {
+    "dev": "vite src --port 3000 --open",
+    "build": "vite build src",
+    "preview": "vite preview src"
+  },
+  "keywords": [
+    "tongue-drum",
+    "steel-drum",
+    "tutor",
+    "rhythm-game",
+    "music-education"
+  ],
+  "author": "AeroDrum Team",
+  "license": "MIT",
+  "devDependencies": {
+    "vite": "^5.2.11"
+  }
+}

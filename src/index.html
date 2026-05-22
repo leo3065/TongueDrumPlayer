@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AeroDrum - Steel Tongue Drum Visual Tutor</title>
+  <meta name="description" content="A gorgeous, premium, interactive web visual tutor for steel tongue drums. Play, learn, practice and compose using visual radial highways.">
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  
+  <!-- Style sheets -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app-container">
+    
+    <!-- Left Sidebar: Song Browser -->
+    <aside class="sidebar song-browser" id="song-browser-sidebar">
+      <div class="sidebar-header">
+        <h2>AeroDrum <span class="logo-badge">TUTOR</span></h2>
+        <p class="sidebar-subtitle">Song Library</p>
+      </div>
+      
+      <div class="song-list-container">
+        <div class="section-title">Built-in Melodies</div>
+        <div class="song-list" id="builtin-song-list">
+          <!-- Dynamically populated -->
+        </div>
+        
+        <div class="section-title" style="margin-top: 1.5rem;">Custom Songs</div>
+        <div class="song-list" id="custom-song-list">
+          <!-- Dynamically populated -->
+        </div>
+      </div>
+      
+      <div class="sidebar-footer">
+        <div class="playability-status-panel" id="playability-panel">
+          <div class="status-header">
+            <span class="status-label">Drum Compatibility</span>
+            <span class="status-indicator" id="status-indicator">Select a song</span>
+          </div>
+          <div class="status-details" id="status-details">
+            Select a song from the library to see if it fits your current drum scale configuration.
+          </div>
+        </div>
+        
+        <div class="footer-buttons" style="display: flex; gap: 0.5rem; width: 100%;">
+          <button class="btn btn-secondary" id="open-editor-btn" style="flex: 1; padding: 0.6rem 0.5rem; display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 0.85rem;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+            Compose
+          </button>
+          <button class="btn btn-secondary" id="import-song-btn" style="flex: 1; padding: 0.6rem 0.5rem; display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 0.85rem;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Import JSON
+          </button>
+        </div>
+        <input type="file" id="import-song-input" accept=".json" style="display: none;">
+      </div>
+    </aside>
+    
+    <!-- Main Visualizer Area -->
+    <main class="main-content">
+      
+      <!-- Top Bar: Settings & Drum Config -->
+      <header class="top-bar">
+        <div class="config-group">
+          <div class="select-wrapper">
+            <label for="drum-select">Drum Scale</label>
+            <select id="drum-select">
+              <option value="default" selected>15-Note Custom Scale</option>
+            </select>
+          </div>
+          <div class="select-wrapper">
+            <label for="notation-select">Note Labels</label>
+            <select id="notation-select">
+              <option value="standard">Standard (C4)</option>
+              <option value="numbered">Numbered (1 2 3)</option>
+            </select>
+          </div>
+        </div>
+        
+        <div class="audio-toggle-container">
+          <span class="audio-toggle-label">Sound Preview</span>
+          <label class="switch-toggle">
+            <input type="checkbox" id="sound-toggle" checked>
+            <span class="switch-slider"></span>
+          </label>
+        </div>
+        
+
+      </header>
+      
+      <!-- Visualizer Playground -->
+      <section class="visualizer-section">
+        <div class="drum-container-wrapper">
+          <div class="drum-container" id="drum-container">
+            
+            <!-- Canvas Layer for notes and effects -->
+            <canvas id="rhythm-canvas"></canvas>
+            
+            <!-- SVG Layer for interactive Drum itself -->
+            <svg id="drum-svg" viewBox="-1.03 -1.03 2.06 2.06" xmlns="http://www.w3.org/2000/svg">
+              <!-- Outer casing of the drum -->
+              <circle cx="0" cy="0" r="1.0" class="drum-shell" />
+              <circle cx="0" cy="0" r="0.97" class="drum-rim" />
+              <circle cx="0" cy="0" r="0.08" class="drum-center-hole" />
+              
+              <!-- Tounges will be dynamically injected here -->
+              <g id="tongues-group"></g>
+            </svg>
+            
+
+          </div>
+        </div>
+      </section>
+      
+      <!-- Bottom Control Bar -->
+      <footer class="bottom-bar">
+        <div class="playback-controls">
+          <button class="control-btn" id="stop-btn" title="Stop & Reset">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>
+          </button>
+          
+          <button class="control-btn play-btn" id="play-btn" title="Play / Pause">
+            <svg class="icon-play" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            <svg class="icon-pause hidden" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+          </button>
+        </div>
+        
+        <div class="playback-status-dock" id="playback-status-dock">
+          <div class="status-mode">Tutor</div>
+          <div class="status-info">Ready</div>
+        </div>
+        
+        <div class="timeline-container">
+          <span class="time-display" id="current-time">0:00</span>
+          <div class="slider-wrapper">
+            <input type="range" class="timeline-slider" id="timeline-slider" min="0" max="100" value="0">
+            <div class="slider-progress" id="slider-progress"></div>
+          </div>
+          <span class="time-display" id="total-time">0:00</span>
+        </div>
+        
+        <div class="foresight-control-container">
+          <label for="foresight-slider">Foresight: <span id="foresight-display">2</span> Beats</label>
+          <input type="range" class="foresight-slider" id="foresight-slider" min="1" max="4" value="2" step="0.5">
+        </div>
+        
+        <div class="speed-control-container">
+          <label for="speed-select">Speed</label>
+          <select id="speed-select" class="speed-select">
+            <option value="0.5">0.50x</option>
+            <option value="0.75">0.75x</option>
+            <option value="1.0" selected>1.00x</option>
+            <option value="1.25">1.25x</option>
+            <option value="1.5">1.50x</option>
+          </select>
+        </div>
+      </footer>
+    </main>
+    
+    <!-- Right Sidebar: ABC Code Song Editor -->
+    <aside class="sidebar song-editor" id="song-editor-sidebar">
+      <div class="sidebar-header">
+        <div class="header-with-action">
+          <h2>Song Composer</h2>
+          <button class="icon-close-btn" id="close-editor-btn" title="Close Composer">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <p class="sidebar-subtitle">Compose in ABC Notation</p>
+      </div>
+      
+      <div class="editor-content">
+        
+        <div class="form-group">
+          <label for="edit-song-title">Song Title</label>
+          <input type="text" id="edit-song-title" placeholder="My Custom Song" value="My Custom Melody">
+        </div>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label for="edit-song-tempo">Tempo (BPM)</label>
+            <input type="number" id="edit-song-tempo" value="90" min="40" max="240">
+          </div>
+          <div class="form-group">
+            <label for="edit-song-template">Load Template</label>
+            <select id="edit-song-template">
+              <option value="" disabled selected>Select starting template</option>
+              <option value="scale-run">C-Major Scale Run</option>
+              <option value="twinkle">Twinkle Twinkle Little Star</option>
+            </select>
+          </div>
+        </div>
+        
+        <div class="form-group flex-expand">
+          <div class="label-with-aside">
+            <label for="edit-abc-text">ABC Music Notation</label>
+            <span class="helper-link" id="toggle-cheatsheet-btn">Show Cheat Sheet</span>
+          </div>
+          <textarea id="edit-abc-text" spellcheck="false" placeholder="Write ABC notes here... e.g., D E F G A F D2"></textarea>
+        </div>
+        
+        <!-- Interactive quick note pads to tap to insert note in editor -->
+        <div class="editor-drum-pads" id="editor-drum-pads">
+          <span class="pad-label">Tap to insert note:</span>
+          <div class="pads-grid" id="editor-pads-grid">
+            <!-- Dynamically populated buttons of current scale -->
+          </div>
+        </div>
+        
+        <div class="editor-status-bar" id="editor-status-bar">
+          <span class="status-ok">✔ Parsed 0 notes</span>
+        </div>
+        
+        <!-- Validation Console -->
+        <div class="validation-console" id="validation-console">
+          <div class="console-title">Compiler Output</div>
+          <pre class="console-body" id="console-output">Ready to compile. Select a template or write notes above.</pre>
+        </div>
+        
+      </div>
+      
+      <div class="sidebar-footer">
+        <button class="btn btn-primary btn-full" id="compile-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          Compile & Load to Visualizer
+        </button>
+      </div>
+    </aside>
+    
+    <!-- Glassmorphic Cheat Sheet Modal -->
+    <div class="modal-overlay hidden" id="cheatsheet-modal">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3>ABC Notation Quick Guide</h3>
+          <button class="icon-close-btn" id="close-modal-btn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <p>ABC Notation is a simple text-based format for writing music. Spaces separate note clusters. Standard timing splits beats equally.</p>
+          
+          <table class="guide-table">
+            <thead>
+              <tr>
+                <th>Symbol</th>
+                <th>Musical Note</th>
+                <th>MIDI</th>
+                <th>Octave Context</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>C</code>, <code>D</code>, <code>E</code> ... <code>B</code></td>
+                <td>C4, D4, E4 ... B4</td>
+                <td>60, 62, 64 ... 71</td>
+                <td>Middle Octave (4)</td>
+              </tr>
+              <tr>
+                <td><code>c</code>, <code>d</code>, <code>e</code> ... <code>b</code></td>
+                <td>C5, D5, E5 ... B5</td>
+                <td>72, 74, 76 ... 83</td>
+                <td>Higher Octave (5)</td>
+              </tr>
+              <tr>
+                <td><code>C,</code>, <code>D,</code> (with comma)</td>
+                <td>C3, D3</td>
+                <td>48, 50</td>
+                <td>Lower Octave (3)</td>
+              </tr>
+              <tr>
+                <td><code>c'</code>, <code>d'</code> (with quote)</td>
+                <td>C6, D6</td>
+                <td>84, 86</td>
+                <td>Highest Octave (6)</td>
+              </tr>
+              <tr>
+                <td><code>^C</code>, <code>^F</code> (caret prefix)</td>
+                <td>C#4, F#4</td>
+                <td>61, 66</td>
+                <td>Sharp note (half step up)</td>
+              </tr>
+              <tr>
+                <td><code>_B</code>, <code>_E</code> (underscore prefix)</td>
+                <td>Bb4, Eb4</td>
+                <td>70, 63</td>
+                <td>Flat note (half step down)</td>
+              </tr>
+              <tr>
+                <td><code>=C</code> (equals prefix)</td>
+                <td>C4</td>
+                <td>60</td>
+                <td>Natural note (clears accidental)</td>
+              </tr>
+              <tr>
+                <td><code>z</code></td>
+                <td>Rest</td>
+                <td>—</td>
+                <td>Silent pause (1 beat)</td>
+              </tr>
+            </tbody>
+          </table>
+          
+          <h4>Note Lengths & Dividers</h4>
+          <ul>
+            <li>Append a number to <strong>multiply</strong> duration: <code>D2</code> = 2 beats, <code>G4</code> = 4 beats.</li>
+            <li>Append a slash to <strong>divide</strong> duration: <code>C/2</code> or <code>C/</code> = 0.5 beats, <code>A/4</code> = 0.25 beats.</li>
+            <li>You can combine: <code>^F3/2</code> or <code>^F1.5</code> = 1.5 beats.</li>
+            <li>Bars <code>|</code> are optional visual measure dividers (ignored by compiler).</li>
+          </ul>
+
+          <h4>Chords (Simultaneous Notes)</h4>
+          <ul>
+            <li>Wrap multiple notes inside brackets to play together: <code>[CEG]</code> is a C major chord (1 beat).</li>
+            <li>Apply durations to chords or individual notes inside: <code>[CEG]2</code> plays all three notes for 2 beats; <code>[C2E/2G]</code> plays C for 2 beats, E for 0.5 beats, and G for 1 beat.</li>
+          </ul>
+
+          <h4>Multi-Voice Tracks</h4>
+          <ul>
+            <li>Write parallel tracks or voices using <code>V:</code> headers on new lines (e.g., <code>V:1</code> and <code>V:2</code>).</li>
+            <li>Each voice's playback is calculated independently from the starting beat, letting you build complex harmony/melody overlays.</li>
+          </ul>
+
+          <h4>Section Repeats & Alternate Endings</h4>
+          <ul>
+            <li>Enclose a repeated block between repeat bar-lines: <code>|:</code> (start) and <code>:|</code> (end).</li>
+            <li>Use brackets for first/second alternate endings: <code>[1</code> for the first playthrough, and <code>[2</code> for the repeated playthrough. Example: <code>|: C D E F [1 G A B c :| [2 g f e d |</code></li>
+          </ul>
+          
+           <h4>Example Advanced Melody (Chords + Repeats):</h4>
+          <pre class="example-box">|: [CEG] [DFA] [EGB] [CEG]2 :| [C2E2] [D2F2] |: [E2G2] [C4E4] :|</pre>
+
+          <h4>Interactive Keyboard Controls & Drum Map</h4>
+          <p>You can fully control playback and play the drum using your computer's keyboard! (Shortcut strikes are bypassed when typing in the composer title, tempo, or notation fields).</p>
+          <ul>
+            <li>Press <strong>Spacebar</strong> to Play / Pause the visualizer tutor.</li>
+            <li>Press <strong>Escape</strong> or <strong>S</strong> to Stop &amp; Reset the current song.</li>
+            <li>Play the 15-note drum tongues directly from your keyboard keys:
+              <div style="margin-top: 0.5rem; font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; background: rgba(0, 0, 0, 0.35); padding: 0.75rem 1rem; border-radius: 6px; line-height: 1.6; border: 1px solid rgba(255, 255, 255, 0.05); color: #00f2fe;">
+                <strong style="color: #ffffff;">Home Row (Low-to-Mid Scale notes):</strong> A S D F G H J K<br>
+                <strong style="color: #ffffff;">Top Row (Mid-to-High Scale notes):</strong> Q W E R T Y U
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    
+  </div>
+  
+  <!-- Scripts -->
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
